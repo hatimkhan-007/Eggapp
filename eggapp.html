@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Egg Boiling Timer - Love Edition</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #87CEEB;
+            color: #333;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        #root {
+            width: 100%;
+            max-width: 500px;
+        }
+        
+        .app {
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 4px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .clouds {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .cloud {
+            position: absolute;
+            background-color: white;
+            opacity: 0.7;
+        }
+        
+        .cloud:before, .cloud:after {
+            content: '';
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+        }
+        
+        .title {
+            margin-bottom: 20px;
+            color: #FF6B6B;
+            text-shadow: 2px 2px 0 #000;
+            font-size: 1.8rem;
+        }
+        
+        .egg-container {
+            margin: 20px auto;
+            width: 150px;
+            height: 200px;
+            position: relative;
+        }
+        
+        .egg {
+            width: 100%;
+            height: 100%;
+            background-color: #F5F5DC;
+            border: 4px solid #333;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .egg.cracked {
+            background-image: 
+                radial-gradient(circle at 30% 40%, #FFF 5%, transparent 5.5%),
+                radial-gradient(circle at 70% 60%, #FFF 6%, transparent 6.5%),
+                linear-gradient(45deg, transparent 47%, #333 47%, #333 53%, transparent 53%);
+            background-size: 100% 100%;
+            transform: rotate(10deg);
+            animation: crack 0.5s ease-in-out;
+        }
+        
+        @keyframes crack {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(10deg); }
+        }
+        
+        .yolk {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background-color: #FFD700;
+            border: 3px solid #FF8C00;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.5s ease-in-out;
+            z-index: 1;
+        }
+        
+        .yolk.heart {
+            background-color: #FF6B6B;
+            border-color: #FF4757;
+            width: 70px;
+            height: 70px;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            animation: heartbeat 1.2s infinite;
+        }
+        
+        .yolk.heart:before,
+        .yolk.heart:after {
+            content: '';
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            background-color: #FF6B6B;
+            border-radius: 50%;
+        }
+        
+        .yolk.heart:before {
+            top: -35px;
+            left: 0;
+        }
+        
+        .yolk.heart:after {
+            top: 0;
+            left: 35px;
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+            5% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.1); }
+            10% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+            15% { transform: translate(-50%, -50%) rotate(-45deg) scale(1.2); }
+            50% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+            100% { transform: translate(-50%, -50%) rotate(-45deg) scale(1); }
+        }
+        
+        .timer {
+            font-size: 3rem;
+            margin: 20px 0;
+            color: #333;
+            text-shadow: 2px 2px 0 #FFD700;
+        }
+        
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            padding: 12px 15px;
+            border: 4px solid #333;
+            background-color: #4ECDC4;
+            color: white;
+            text-shadow: 2px 2px 0 #000;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.8rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 0 #333, 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        
+        .btn.soft { background-color: #4ECDC4; }
+        .btn.medium { background-color: #FFE66D; }
+        .btn.hard { background-color: #FF6B6B; }
+        .btn.reset { 
+            background-color: #6A0572; 
+            margin-top: 20px;
+        }
+        
+        .message {
+            margin: 20px 0;
+            font-size: 1.2rem;
+            color: #FF6B6B;
+            text-shadow: 1px 1px 0 #000;
+            animation: blink 1s infinite alternate;
+        }
+        
+        @keyframes blink {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+        
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            color: #FF6B6B;
+            animation: float 6s ease-in-out infinite;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 1.5rem;
+            }
+            
+            .timer {
+                font-size: 2.5rem;
+            }
+            
+            .btn {
+                padding: 10px;
+                font-size: 0.7rem;
+            }
+            
+            .egg-container {
+                width: 120px;
+                height: 160px;
+            }
+            
+            .yolk, .yolk.heart {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .yolk.heart:before {
+                top: -30px;
+            }
+            
+            .yolk.heart:after {
+                left: 30px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .title {
+                font-size: 1.2rem;
+            }
+            
+            .timer {
+                font-size: 2rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .egg-container {
+                width: 100px;
+                height: 140px;
+            }
+            
+            .yolk, .yolk.heart {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .yolk.heart:before {
+                top: -25px;
+            }
+            
+            .yolk.heart:after {
+                left: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Sound effect for when the timer completes
+        const playLoveSound = () => {
+            try {
+                // In a real app, you would play an actual sound file
+                // For this example, we'll create a pleasant chime
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create a pleasant "love" sound
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 1);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 1);
+            } catch (e) {
+                console.log("Audio context not supported");
+            }
+        };
+        
+        // Timer Component
+        const Timer = ({ timeLeft, isActive }) => {
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            };
+            
+            return (
+                <div className="timer">
+                    {formatTime(timeLeft)}
+                </div>
+            );
+        };
+        
+        // Hearts Background Component
+        const HeartsBackground = ({ isActive }) => {
+            const [hearts, setHearts] = React.useState([]);
+            
+            React.useEffect(() => {
+                if (!isActive) return;
+                
+                const interval = setInterval(() => {
+                    setHearts(prev => [
+                        ...prev.slice(-20), // Keep only the last 20 hearts
+                        {
+                            id: Date.now(),
+                            left: Math.random() * 100,
+                            delay: Math.random() * 5,
+                            size: Math.random() * 15 + 10
+                        }
+                    ]);
+                }, 300);
+                
+                return () => clearInterval(interval);
+            }, [isActive]);
+            
+            if (!isActive) return null;
+            
+            return (
+                <div className="hearts-container">
+                    {hearts.map(heart => (
+                        <div
+                            key={heart.id}
+                            className="heart"
+                            style={{
+                                left: `${heart.left}%`,
+                                animationDelay: `${heart.delay}s`,
+                                fontSize: `${heart.size}px`
+                            }}
+                        >
+                            ❤️
+                        </div>
+                    ))}
+                </div>
+            );
+        };
+        
+        // Main App Component
+        const App = () => {
+            const [timeLeft, setTimeLeft] = React.useState(0);
+            const [isActive, setIsActive] = React.useState(false);
+            const [isFinished, setIsFinished] = React.useState(false);
+            const [eggType, setEggType] = React.useState('');
+            const [showHearts, setShowHearts] = React.useState(false);
+            
+            React.useEffect(() => {
+                let interval = null;
+                
+                if (isActive && timeLeft > 0) {
+                    interval = setInterval(() => {
+                        setTimeLeft(timeLeft => timeLeft - 1);
+                    }, 1000);
+                } else if (isActive && timeLeft === 0) {
+                    setIsActive(false);
+                    setIsFinished(true);
+                    setShowHearts(true);
+                    playLoveSound();
+                }
+                
+                return () => clearInterval(interval);
+            }, [isActive, timeLeft]);
+            
+            const startTimer = (minutes, type) => {
+                setTimeLeft(minutes * 60);
+                setIsActive(true);
+                setIsFinished(false);
+                setShowHearts(false);
+                setEggType(type);
+            };
+            
+            const resetTimer = () => {
+                setIsActive(false);
+                setTimeLeft(0);
+                setIsFinished(false);
+                setShowHearts(false);
+                setEggType('');
+            };
+            
+            // Create pixelated clouds
+            React.useEffect(() => {
+                const cloudsContainer = document.querySelector('.clouds');
+                if (cloudsContainer) {
+                    cloudsContainer.innerHTML = '';
+                    
+                    for (let i = 0; i < 8; i++) {
+                        const cloud = document.createElement('div');
+                        cloud.className = 'cloud';
+                        
+                        const size = Math.random() * 50 + 30;
+                        const x = Math.random() * 100;
+                        const y = Math.random() * 100;
+                        const duration = Math.random() * 30 + 30;
+                        
+                        cloud.style.width = `${size}px`;
+                        cloud.style.height = `${size / 2}px`;
+                        cloud.style.top = `${y}%`;
+                        cloud.style.left = `${x}%`;
+                        cloud.style.animation = `moveCloud ${duration}s linear infinite`;
+                        
+                        cloudsContainer.appendChild(cloud);
+                    }
+                }
+                
+                // Add cloud animation to style
+                const style = document.createElement('style');
+                style.textContent = `
+                    @keyframes moveCloud {
+                        0% { transform: translateX(0); }
+                        100% { transform: translateX(calc(100vw + 100px)); }
+                    }
+                    
+                    .cloud {
+                        border-radius: 20px;
+                        box-shadow: 
+                            0 0 0 4px white,
+                            -15px 0 0 0 white,
+                            15px 0 0 0 white,
+                            -10px -10px 0 0 white,
+                            10px -10px 0 0 white;
+                    }
+                `;
+                document.head.appendChild(style);
+            }, []);
+            
+            return (
+                <div className="app">
+                    <div className="clouds"></div>
+                    <HeartsBackground isActive={showHearts} />
+                    
+                    <h1 className="title">EGG BOILING TIMER</h1>
+                    <h2 style={{color: '#FF6B6B', fontSize: '1rem', marginBottom: '20px'}}>LOVE EDITION ❤️</h2>
+                    
+                    <div className="egg-container">
+                        <div className={`egg ${isFinished ? 'cracked' : ''}`}>
+                            <div className={`yolk ${isFinished ? 'heart' : ''}`}></div>
+                        </div>
+                    </div>
+                    
+                    {isFinished ? (
+                        <div className="message">Boiled with Love ❤️ – Your Egg is Ready!</div>
+                    ) : (
+                        <Timer timeLeft={timeLeft} isActive={isActive} />
+                    )}
+                    
+                    {!isActive && !isFinished && (
+                        <div className="buttons">
+                            <button className="btn soft" onClick={() => startTimer(5, 'soft')}>
+                                SOFT (5 min)
+                            </button>
+                            <button className="btn medium" onClick={() => startTimer(8, 'medium')}>
+                                MEDIUM (8 min)
+                            </button>
+                            <button className="btn hard" onClick={() => startTimer(12, 'hard')}>
+                                HARD (12 min)
+                            </button>
+                        </div>
+                    )}
+                    
+                    {(isActive || isFinished) && (
+                        <button className="btn reset" onClick={resetTimer}>
+                            RESET
+                        </button>
+                    )}
+                </div>
+            );
+        };
+        
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
